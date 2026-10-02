@@ -170,6 +170,18 @@
 
   // Events: clicks, keydowns
   function bindEvents(elements, sessionId) {
+
+    async function fetchAndCacheDoc() {
+      let docContent = localStorage.getItem("Shopping documentation"); 
+
+      if(!docContent) {
+        const docRes = await fetch('http://localhost:3001/fetchDoc');
+        const docData = await docRes.json();
+        docContent = docData.content;
+        localStorage.setItem("Shopping documentation", docContent); 
+      }
+      return docContent;
+    }
     
     async function sendMessage() {
       const userText = elements.inputEl.value.trim();
@@ -177,7 +189,6 @@
 
       addMessage(elements.messagesEl, userText, 'user');
       elements.inputEl.value = '';
-
       addMessage(elements.messagesEl, "J'ai bien reçu votre message. En cours de réflexion...", 'bot');
 
       // call to backend server Node.js (securite)
@@ -189,6 +200,22 @@
         });
 
         const data = await result.json(); 
+
+        if (data.reply && data.reply.tool === "documentation") {
+          const docContent = await fetchAndCacheDoc(); 
+
+          const secondResult = await fetch('http://localhost:3001/chat', {
+            method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ 
+                  message: `Voici la documentation : ${docContent}\n\nQuestion : ${userText}`, 
+                  sessionId 
+              }),
+            });
+            data = await secondResult.json();
+        }
+
+
         if (elements.messagesEl.lastChild) {
           elements.messagesEl.lastChild.remove();
         }
