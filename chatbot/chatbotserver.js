@@ -71,6 +71,7 @@ app.get('/fetchDeliveryPrice', async (req, res) => {
  */
 app.post('/chat', async (req, res) => {
     const userMessage = req.body.message;
+    const documentation = req.body.documentation;
     const sessionId = req.body.sessionId || 'default'; // pour stocker/retrouver l'historique des messages
 
     if (!userMessage) {
@@ -93,6 +94,15 @@ app.post('/chat', async (req, res) => {
 
         // get session history messages
         const messages = conversations.get(sessionId);
+
+        // Si le front envoie la documentation, on ajoute une consigne prioritaire pour qu'il réponde vraiment
+        if (documentation) {
+            messages[0] = {
+                role: 'system',
+                content: `Tu es un assistant e-commerce pour Shopping. Réponds en français à la question du client en te basant uniquement sur cette documentation :\n\n${documentation}`
+            };
+        }
+
         messages.push({ role: 'user', content: userMessage });
 
         const response = await axios.post(
@@ -110,6 +120,16 @@ app.post('/chat', async (req, res) => {
         let botMessage = response.data.choices[0].message.content;
         if (botMessage) {
             messages.push({ role: 'system', content: botMessage });
+        }
+
+        // Si le bot renvoie un JSON tool, on le parse pour le front
+        try {
+            const parsed = JSON.parse(botMessage);
+            if (parsed.tool) {
+                return res.json({ reply: parsed });
+            }
+        } catch (e) {
+            // Ce n'est pas du JSON, on continue normalement
         }
         return res.json(botMessage ? { reply: botMessage } : { reply: 'Réponse indisponible.' });
 

@@ -133,6 +133,10 @@
   function parseMarkdown(text) {
     if (!text) return '';
 
+    if (typeof text !== 'string') {
+      text = JSON.stringify(text); 
+    }
+
     return text
       // sécurité (anti-XSS)
       .replace(/&/g, '&amp;')
@@ -175,9 +179,9 @@
       let docContent = localStorage.getItem("Shopping documentation"); 
 
       if(!docContent) {
-        const docRes = await fetch('http://localhost:3001/fetchDoc');
+        const docRes = await fetch('http://localhost:3001/fetchDoc'); //server
         const docData = await docRes.json();
-        docContent = docData.content;
+        docContent = docData.data;
         localStorage.setItem("Shopping documentation", docContent); 
       }
       return docContent;
@@ -199,22 +203,27 @@
           body: JSON.stringify({ message: userText, sessionId }),
         });
 
-        const data = await result.json(); 
+        let data = await result.json(); 
 
+        // Check if the bot wants to use the documentation tool
         if (data.reply && data.reply.tool === "documentation") {
-          const docContent = await fetchAndCacheDoc(); 
+          const docContent = await fetchAndCacheDoc(); // dans le cache
 
+          // reponse documentation
           const secondResult = await fetch('http://localhost:3001/chat', {
             method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ 
-                  message: `Voici la documentation : ${docContent}\n\nQuestion : ${userText}`, 
-                  sessionId 
+                message: userText,
+                documentation: docContent, 
+                sessionId 
               }),
             });
             data = await secondResult.json();
         }
 
+        // Check if the bot wants to use the delivery tool
+        
 
         if (elements.messagesEl.lastChild) {
           elements.messagesEl.lastChild.remove();

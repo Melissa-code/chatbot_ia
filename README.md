@@ -171,6 +171,9 @@ résultat en local pour accélérer les prochaines questions.
 3. **Réponse finale :** Il réinterroge `POST /chat` en ajoutant le contenu de 
 la documentation dans le contexte du message afin que l'IA formule la réponse finale.
 
+#### Aperçu :
+
+<img src="./img/chatbot_response_with_doc.png" width="400" alt="réponse du chatbot IA avec documentation" />
 
 
 ## Licence
