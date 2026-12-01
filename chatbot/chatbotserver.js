@@ -15,8 +15,10 @@ const MODEL = process.env.MODEL;
 
 const conversations = new Map();
 
-
-// endpoint pour récupérer la documentation Shopping en ligne (meme nom que fichier)
+/**
+ * Endpoint pour récupérer la documentation Shopping en ligne (meme nom que fichier)
+ * Pour tester: http://localhost:3001/fetchDoc
+ */
 app.get('/fetchDoc', async (req, res) => {
     try {
         // Exécuter le script fetchDoc.js pour récupérer la documentation
@@ -37,7 +39,11 @@ app.get('/fetchDoc', async (req, res) => {
     }
 });
 
-// endpoint pour récupérer les frais de livraison Shopping en ligne 
+
+/**
+ * Endpoint pour récupérer les frais de livraison Shopping en ligne
+ * Pour tester: http://localhost:3001/fetchDeliveryPrice
+ */
 app.get('/fetchDeliveryPrice', async (req, res) => {
     try {
         // Exécuter le script 
@@ -59,7 +65,10 @@ app.get('/fetchDeliveryPrice', async (req, res) => {
 });
 
 
-// Route `/chat` pour gérer les requêtes du chatbot IA (réponse)
+/**
+ * Endpoint pour gérer les requêtes du chatbot IA (réponse)
+ * Pour tester: http://localhost:3001/chat
+ */
 app.post('/chat', async (req, res) => {
     const userMessage = req.body.message;
     const sessionId = req.body.sessionId || 'default'; // pour stocker/retrouver l'historique des messages

@@ -1,6 +1,9 @@
 # Chatbot IA
 
-Ce projet est un exemple de site e-commerce avec un chatbot intégré, conçu pour être facilement réutilisable sur n’importe quel site web. Le chatbot est injecté via un script JavaScript autonome et peut être personnalisé avec différents thèmes visuels.
+Ce projet est un exemple de site e-commerce avec un chatbot intégré 
+conçu pour être facilement réutilisable sur n’importe quel site web. 
+Le chatbot est injecté via un script JavaScript autonome et peut être 
+personnalisé au moyen de différents thèmes visuels (ex: blue, red, dark....)
 
 ## Aperçu
 
@@ -8,9 +11,9 @@ Ce projet est un exemple de site e-commerce avec un chatbot intégré, conçu po
 
 ## Fonctionnalités
 
-- Landing page e-commerce moderne
-- Section produits avec cartes visuelles
-- Bouton flottant de chat disponible sur toute la page
+- Landing page e-commerce 
+- Section produits avec plusieurs cartes 
+- Bouton flottant de chat en bas à droite de la page 
 - Fenêtre de discussion interactive
 - Thèmes personnalisables : bleu, rouge, sombre
 - Intégration simple via un seul fichier JavaScript
@@ -21,6 +24,7 @@ Ce projet est un exemple de site e-commerce avec un chatbot intégré, conçu po
 - HTML
 - CSS
 - JavaScript
+- Node
 
 ## Outils 
 
@@ -31,7 +35,7 @@ Ce projet est un exemple de site e-commerce avec un chatbot intégré, conçu po
 1. Cloner le projet `git clone `
 2. Se déplaceer dans le projet `cd chatbot_ia`
 3. Ouvrir `index.html` dans votre navigateur
-4. Le chatbot apparaît automatiquement dans le coin inférieur droit de la page.
+4. Le chatbot apparaît automatiquement dans le coin inférieur droit de la page
 
 ## Intégration du chatbot
 
@@ -41,15 +45,11 @@ Le script du chatbot est chargé dans la page HTML avec :
 <script src="./chatbot/chatbot.js" theme="blue"></script>
 ```
 
-### Thèmes disponibles pour personnaliser le Chatbot (ses couleurs)
+### Thèmes visuels disponibles pour personnaliser le Chatbot (ses couleurs)
 
-Le paramètre `theme` accepte plusieurs valeurs :
-- `blue`
-- `red`
-- `dark`
+Le paramètre `theme` accepte plusieurs valeurs comme `blue`, `red`, `dark`.
 
-Exemple :
-
+Exemple : 
 ```html
 <script src="./chatbot/chatbot.js" theme="dark"></script>
 ```
@@ -80,6 +80,7 @@ MODEL=openai/gpt-oss-20b
 Vérifie la liste des modèles actifs sur la [page des modèles Groq](https://console.groq.com/docs/models) 
 avant de choisir
 
+
 ### 4. Installer les dépendances du serveur
 
 ```bash
@@ -96,10 +97,12 @@ une erreur 404, car cette route n'accepte que les requêtes **POST**, pas **GET*
 
 Lancer le server `node chatbot/chatbotserver.js`
 
+Lancer la page avec Live Server: `http://127.0.0.1:5500/index.html`
+
 
 ## Créer des outils 
 
-Il s'agit de donner de l'intelligence au bot. 
+Il s'agit de donner de l'intelligence au bot 
 
 ### 1. Scraper une page web avec Puppeteer 
 
@@ -133,13 +136,44 @@ const browser = await puppeteer.launch({
 });
 ```
 
-- Dans le code de `tools/fetchDoc.js`, ne récupérer que des éléments spécifiques de la page
-(ex: .notion-page-content) pour économiser des tokens
-- Tester le script `node tools/fetchDoc.js`
+- Dans le code de `tools/fetchDoc.js`, ne récupérer que des éléments
+de la page (ex: .notion-page-content) pour économiser des tokens
+
+```JavaScript
+//Tester le script 
+node tools/fetchDoc.js
+```
+
+### 2. Connecter les outils au serveur 
+
+Plutôt que de charger la documentation à chaque message, 
+le serveur crée des routes dédiées pour exécuter les scripts Puppeteer 
+uniquement quand c'est nécessaire (dans `chatbotserver.js`):
+
+- Création des endpoints `GET /fetchDoc` et `GET /fetchDeliveryPrice` pour lancer 
+les scripts via `child_process.exec` et renvoyer le texte extrait au format JSON.
+
+- Configuration du prompt `system` dans `POST /chat` pour que l'IA ne devine pas 
+les réponses, mais renvoie un mot-clé JSON précis selon la demande :
+  - `{"tool": "documentation"}` pour les questions sur le site ou les produits.
+  - `{"tool": "delivery"}` pour les questions sur la livraison.
+
+
+### 3. Orchestrer les appels côté client (`chatbot.js`)
+
+C'est le script front-end qui fait le lien entre les réponses de l'IA et les outils :
+
+1. **Détection :** Si le bot répond `{"tool": "documentation"}`, le script 
+intercepte ce JSON au lieu de l'afficher.
+2. **Mise en cache (`localStorage`) :** Il vérifie si la documentation est déjà 
+enregistrée dans le navigateur. Si non, il appelle `GET /fetchDoc` et stocke le
+résultat en local pour accélérer les prochaines questions.
+3. **Réponse finale :** Il réinterroge `POST /chat` en ajoutant le contenu de 
+la documentation dans le contexte du message afin que l'IA formule la réponse finale.
 
 
 
 ## Licence
 
-Ce projet est fourni à titre d’exemple pédagogique.
+Ce projet est réalisé à titre d"exemple 
 
